@@ -1,0 +1,60 @@
+{
+  "name": "PPDB PAUD/TK/RA",
+  "short_name": "PPDB PAUD",
+  "description": "Platform Penerimaan Peserta Didik Baru untuk PAUD, TK, dan RA",
+
+  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait-primary",
+
+  "icons": [
+    {
+      "src": "/icon192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+
+  "categories": ["education", "productivity"],
+
+  "shortcuts": [
+    {
+      "name": "Cari Sekolah",
+      "short_name": "Cari Sekolah",
+      "description": "Cari sekolah untuk mendaftar",
+      "url": "/#search-school",
+      "icons": [
+        {
+          "src": "/icon192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Login Admin",
+      "short_name": "Login",
+      "description": "Login sebagai admin sekolah",
+      "url": "/login",
+      "icons": [
+        {
+          "src": "/icon192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
