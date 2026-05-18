@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model School {
+  id          String         @id @default(uuid()) @db.Uuid
+  npsn        String         @unique @db.VarChar(8)
+  namaSekolah String         @map("nama_sekolah") @db.VarChar(255)
+  alamat      String?
+  qrSawer     String?        @map("qr_sawer")
+  isActive    Boolean        @default(true) @map("is_active")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime?      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  registrations Registration[]
+  users         User[]
+
+  @@index([npsn], map: "idx_schools_npsn")
+  @@index([isActive], map: "idx_schools_active")
+  @@map("schools")
+}
+
+model User {
+  id        String         @id @db.Uuid
+  email     String         @unique @db.VarChar(255)
+  role      UserRole
+  school_id String?        @db.Uuid
+  npsn      String?        @db.VarChar(8)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime?      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  reviews       AdminRequest[] @relation("AdminReviewer")
+  registrations Registration[]
+  schools       School?        @relation(fields: [school_id], references: [id])
+
+  @@index([email], map: "idx_users_email")
+  @@index([role], map: "idx_users_role")
+  @@index([npsn], map: "idx_users_npsn")
+  @@index([school_id], map: "idx_users_school_id")
+  @@map("users")
+}
+
+model AdminRequest {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  npsn            String             @db.VarChar(8)
+  namaLengkap     String             @map("nama_lengkap") @db.VarChar(255)
+  email           String             @db.VarChar(255)
+  noHp            String             @map("no_hp") @db.VarChar(15)
+  usernameDesired String             @map("username_desired") @db.VarChar(100)
+  status          AdminRequestStatus @default(PENDING)
+  rejectionReason String?            @map("rejection_reason")
+  reviewedBy      String?            @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  createdAuthUid  String?            @map("created_auth_uid") @db.Uuid
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  namaSekolah     String?            @map("nama_sekolah") @db.VarChar(255)
+  reviewer        User?              @relation("AdminReviewer", fields: [reviewedBy], references: [id])
+
+  @@index([npsn], map: "idx_admin_requests_npsn")
+  @@index([status], map: "idx_admin_requests_status")
+  @@index([email], map: "idx_admin_requests_email")
+  @@index([createdAt(sort: Desc)], map: "idx_admin_requests_created")
+  @@map("admin_requests")
+}
+
+model Registration {
+  id                      String             @id @default(uuid()) @db.Uuid
+  nomorPendaftaran        String             @unique @map("nomor_pendaftaran") @db.VarChar(30)
+  school_id               String?            @db.Uuid
+  npsn                    String?            @db.VarChar(8)
+  userId                  String?            @map("user_id") @db.Uuid
+  namaLengkap             String             @map("nama_lengkap") @db.VarChar(255)
+  nik                     String?            @db.VarChar(16)
+  jenisKelamin            JenisKelamin?      @map("jenis_kelamin")
+  tempatLahir             String?            @map("tempat_lahir") @db.VarChar(100)
+  tanggalLahir            DateTime?          @map("tanggal_lahir") @db.Date
+  agama                   Agama?             @default(ISLAM)
+  kewarganegaraan         String?            @default("WNI") @db.VarChar(50)
+  alamat                  String
+  rt                      String?            @db.VarChar(10)
+  rw                      String?            @db.VarChar(10)
+  kodePos                 String?            @map("kode_pos") @db.VarChar(5)
+  kelurahan               String?            @db.VarChar(100)
+  kecamatan               String?            @db.VarChar(100)
+  kabupatenKota           String?            @map("kabupaten_kota") @db.VarChar(100)
+  provinsi                String?            @default("Jawa Barat") @db.VarChar(100)
+  tinggalBersama          TinggalBersama?    @default(ORANG_TUA) @map("tinggal_bersama")
+  jenisTinggal            JenisTinggal?      @default(MILIK_SENDIRI) @map("jenis_tinggal")
+  modaTransportasi        ModaTransportasi?  @default(JALAN_KAKI) @map("moda_transportasi")
+  jarakTempuhM            Decimal?           @map("jarak_tempuh_m") @db.Decimal(8, 2)
+  namaIbuKandung          String             @map("nama_ibu_kandung") @db.VarChar(255)
+  tahunLahirIbu           Int?               @map("tahun_lahir_ibu")
+  nikIbu                  String?            @map("nik_ibu") @db.VarChar(16)
+  pendidikanIbu           Pendidikan?        @map("pendidikan_ibu")
+  pekerjaanIbu            Pekerjaan?         @map("pekerjaan_ibu")
+  penghasilanIbuPerBulan  Int?               @default(0) @map("penghasilan_ibu_per_bulan")
+  noHpIbu                 String             @map("no_hp_ibu") @db.VarChar(15)
+  namaAyah                String?            @map("nama_ayah") @db.VarChar(255)
+  tahunLahirAyah          Int?               @map("tahun_lahir_ayah")
+  nikAyah                 String?            @map("nik_ayah") @db.VarChar(16)
+  pendidikanAyah          Pendidikan?        @map("pendidikan_ayah")
+  pekerjaanAyah           Pekerjaan?         @map("pekerjaan_ayah")
+  penghasilanAyahPerBulan Int?               @map("penghasilan_ayah_per_bulan")
+  noHpAyah                String?            @map("no_hp_ayah") @db.VarChar(15)
+  adaWali                 Boolean?           @default(false) @map("ada_wali")
+  namaWali                String?            @map("nama_wali") @db.VarChar(255)
+  hubunganWali            String?            @map("hubungan_wali") @db.VarChar(50)
+  pekerjaanWali           String?            @map("pekerjaan_wali") @db.VarChar(100)
+  penghasilanWaliPerBulan Int?               @map("penghasilan_wali_per_bulan")
+  noHpWali                String?            @map("no_hp_wali") @db.VarChar(15)
+  tahunLahirWali          Int?               @map("tahun_lahir_wali")
+  beratBadanKg            Decimal?           @map("berat_badan_kg") @db.Decimal(5, 2)
+  tinggiBadanCm           Decimal?           @map("tinggi_badan_cm") @db.Decimal(5, 2)
+  urlKk                   String?            @map("url_kk")
+  urlAkta                 String?            @map("url_akta")
+  createdAt               DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  schools                 School?            @relation(fields: [school_id], references: [id])
+  user                    User?              @relation(fields: [userId], references: [id])
+
+  @@index([npsn], map: "idx_registrations_npsn")
+  @@index([userId], map: "idx_registrations_user_id")
+  @@index([namaLengkap], map: "idx_registrations_nama")
+  @@index([nik], map: "idx_registrations_nik")
+  @@index([createdAt(sort: Desc)], map: "idx_registrations_created")
+  @@index([nomorPendaftaran], map: "idx_registrations_no_daftar")
+  @@index([school_id], map: "idx_registrations_school_id")
+  @@map("registrations")
+}
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum Agama {
+  ISLAM
+  KRISTEN
+  KATOLIK
+  HINDU
+  BUDDHA
+  KONGHUCU
+}
+
+enum Pendidikan {
+  TIDAK_SEKOLAH
+  SD_MI
+  SMP_MTS
+  SMA_SMK
+  D1
+  D2
+  D3
+  S1
+  S2
+  S3
+}
+
+enum Pekerjaan {
+  TIDAK_BEKERJA
+  MENINGGAL
+  PNS_TNI_POLRI
+  KARYAWAN_SWASTA
+  WIRAUSAHA_PEDAGANG
+  PETANI_PETERNAK
+  BURUH
+  GURU_DOSEN
+  TENAGA_MEDIS_KESEHATAN
+  PENGACARA_HAKIM_JAKSA
+  PEKERJA_SENI_BUDAYA
+  IMAM_PASTOR_PENDETA_ULAMA
+  PELAJAR_MAHASISWA
+  IBU_RUMAH_TANGGA
+  LAINNYA
+}
+
+enum TinggalBersama {
+  ORANG_TUA
+  WALI
+  LAINNYA
+}
+
+enum JenisTinggal {
+  MILIK_SENDIRI
+  SEWA_KONTRAK
+  MENUMPANG
+  KOS
+  ASRAMA
+  LAINNYA
+}
+
+enum ModaTransportasi {
+  JALAN_KAKI
+  KENDARAAN_PRIBADI
+  ANGKUTAN_UMUM
+  JEMPUT_SEKOLAH
+  ANTAR_JEMPUT_KELUARGA
+  LAINNYA
+}
+
+enum AdminRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+}
